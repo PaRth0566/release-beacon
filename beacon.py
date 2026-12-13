@@ -84,7 +84,7 @@ class Beacon:
                     return 400, {'error': 'bad request'}
                 self.recent[nonce] = now
             logging.info('nonce=%s time=%s version=%s', nonce, int(time.time()), self.sha)
-            return 200, {'nonce': nonce, 'privateSha': self.sha, 'reading': 42}
+            return 200, {'nonce': nonce, 'privateSha': self.sha, 'reading': 101}
         if self.role == 'public' and parsed.path == '/hybrid' and not parsed.query:
             if not self.upstream_slots.acquire(blocking=False):
                 return 503, {'error': 'dependency unavailable'}

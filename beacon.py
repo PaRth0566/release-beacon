@@ -68,9 +68,6 @@ class Beacon:
                 if len(self.requests) >= 30:
                     return 429, {'error': 'rate limited'}
                 self.requests.append(now)
-        # TEST-01: fail only the explicitly labelled private recovery trial.
-        if self.role == 'private' and self.label == 'RecoveryTrial' and parsed.path == '/healthz':
-            return 503, {'error': 'recovery trial'}
         if parsed.path in ('/', '/healthz') and not parsed.query:
             if self.role == 'private':
                 return 200, {'slot': self.slot, 'privateSha': self.sha}

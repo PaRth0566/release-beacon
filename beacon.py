@@ -68,6 +68,8 @@ class Beacon:
                 if len(self.requests) >= 30:
                     return 429, {'error': 'rate limited'}
                 self.requests.append(now)
+        if self.role == 'private' and parsed.path == '/' and not parsed.query:
+            return 200, {'slot': self.slot, 'privateSha': self.sha, 'version': '2'}
         if parsed.path in ('/', '/healthz') and not parsed.query:
             if self.role == 'private':
                 return 200, {'slot': self.slot, 'privateSha': self.sha}
@@ -77,9 +79,6 @@ class Beacon:
             if set(query) != {'nonce'} or len(query['nonce']) != 1 or not NONCE.fullmatch(query['nonce'][0]):
                 return 400, {'error': 'bad request'}
             nonce = query['nonce'][0]
-            # TEST-02: fail the optional, isolated contract probe.
-            if self.slot == 'probe' and self.label == 'probe':
-                return 503, {'error': 'contract test trial'}
             with self.lock:
                 now = time.monotonic()
                 self.recent = {n: t for n, t in self.recent.items() if now - t < 300}

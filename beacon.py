@@ -77,6 +77,9 @@ class Beacon:
             if set(query) != {'nonce'} or len(query['nonce']) != 1 or not NONCE.fullmatch(query['nonce'][0]):
                 return 400, {'error': 'bad request'}
             nonce = query['nonce'][0]
+            # TEST-02: fail the optional, isolated contract probe.
+            if self.slot == 'probe' and self.label == 'probe':
+                return 503, {'error': 'contract test trial'}
             with self.lock:
                 now = time.monotonic()
                 self.recent = {n: t for n, t in self.recent.items() if now - t < 300}
